@@ -125,7 +125,7 @@ export const UploadWorkspace: React.FC<UploadWorkspaceProps> = ({
           <span className="font-mono text-xs text-slate-800">.xls</span> workbooks. Parsing and statistical profiling run locally in your browser.
         </p>
         <span className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
-          Select File from Computer
+          Upload File
         </span>
       </div>
 

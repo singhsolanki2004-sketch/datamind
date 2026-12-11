@@ -101,6 +101,8 @@ export interface AnalyticalObjective {
   businessQuestion: string;
   feasibility: string;
   primaryMetric: string;
+  bestAlgorithm: string;
+  algorithmJustification: string;
 }
 
 export interface TargetVariableRecommendation {
@@ -155,6 +157,8 @@ export interface BusinessApplicationRecommendation {
   applicationTitle: string;
   departmentOrUser: string;
   decisionImpact: string;
+  expectedOutcomes: string[];
+  limitations: string[];
   implementationPath: string;
 }
 

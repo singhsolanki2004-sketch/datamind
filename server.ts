@@ -108,6 +108,8 @@ const ANALYSIS_RESPONSE_SCHEMA = {
           businessQuestion: { type: Type.STRING },
           feasibility: { type: Type.STRING },
           primaryMetric: { type: Type.STRING },
+          bestAlgorithm: { type: Type.STRING },
+          algorithmJustification: { type: Type.STRING },
         },
         required: [
           'id',
@@ -116,6 +118,8 @@ const ANALYSIS_RESPONSE_SCHEMA = {
           'businessQuestion',
           'feasibility',
           'primaryMetric',
+          'bestAlgorithm',
+          'algorithmJustification',
         ],
       },
     },
@@ -257,12 +261,22 @@ const ANALYSIS_RESPONSE_SCHEMA = {
           applicationTitle: { type: Type.STRING },
           departmentOrUser: { type: Type.STRING },
           decisionImpact: { type: Type.STRING },
+          expectedOutcomes: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+          },
+          limitations: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+          },
           implementationPath: { type: Type.STRING },
         },
         required: [
           'applicationTitle',
           'departmentOrUser',
           'decisionImpact',
+          'expectedOutcomes',
+          'limitations',
           'implementationPath',
         ],
       },
@@ -315,12 +329,12 @@ Every single recommendation MUST be dynamically grounded in the exact column nam
 Never give generic textbook boilerplate—reference actual column names and observed distributions.
 
 Follow these rules strictly:
-1. Identify 3 to 4 realistic analytical objectives (covering supervised, unsupervised, or temporal opportunities supported by the columns).
+1. Identify 3 to 4 realistic analytical objectives (covering supervised, unsupervised, or temporal opportunities supported by the columns). For EVERY objective, explicitly identify the single best-suited algorithm (bestAlgorithm) and provide a detailed justification (algorithmJustification) grounded in this dataset's columns, sample size, and structure.
 2. Recommend specific target candidates (with exact column names, problem type, evaluation metrics) and input features (expectedSignal MUST be strictly one of: "High", "Medium", "Low"), plus columns to exclude (e.g., IDs, leakage risks, zero-variance fields).
-3. Recommend 4 to 5 machine learning algorithms ranked 1..N (suitabilityTier MUST be strictly one of: "Primary Choice", "Strong Alternative", "Baseline"). Factor in dataset sample size (${profileSummary.rowCount} rows), feature mix, skewness, and missingness. Clearly explain suitability, concrete advantages, limitations, and key hyperparameters to tune.
-4. Suggest 4 to 5 relevant statistical techniques (hypothesis tests, correlation methods, multicollinearity diagnostics, distribution tests) naming the exact applicable columns.
+3. Recommend 4 to 5 machine learning algorithms ranked 1..N (suitabilityTier MUST be strictly one of: "Primary Choice", "Strong Alternative", "Baseline"). Do NOT restrict recommendations to any predefined list—choose whatever algorithms best fit the data characteristics (${profileSummary.rowCount} rows, feature mix, skewness, missingness). Clearly explain suitability, concrete advantages, limitations, and key hyperparameters to tune.
+4. Suggest 4 to 5 relevant statistical and analytical techniques (hypothesis tests, correlation methods, multicollinearity diagnostics, distribution tests) naming the exact applicable columns.
 5. Provide an ordered 5 to 6 step preprocessing pipeline mapped directly to observed data-quality issues (missing values, encoding, scaling, splitting strategy).
-6. Propose 3 to 4 concrete business applications with measurable decision impact.`;
+6. Propose 3 to 4 concrete business applications with measurable decision impact, explicit expectedOutcomes (2-3 concrete outcomes), explicit limitations (2-3 analytical/data caveats or risks), and an implementationPath.`;
 
       const userPrompt = [
         focusObjective

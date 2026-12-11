@@ -49,6 +49,7 @@ export function buildMarkdownBrief(
     lines.push(`- **Business Question:** ${obj.businessQuestion}`);
     lines.push(`- **Primary Metric:** ${obj.primaryMetric}`);
     lines.push(`- **Feasibility:** ${obj.feasibility}`);
+    lines.push(`- **Best-Suited Algorithm:** ${obj.bestAlgorithm} — ${obj.algorithmJustification}`);
     lines.push('');
   }
 
@@ -96,9 +97,18 @@ export function buildMarkdownBrief(
   }
   lines.push('');
 
-  lines.push(`## 8. Business Applications`);
+  lines.push(`## 8. Business Applications, Expected Outcomes & Limitations`);
   for (const app of analysis.businessApplications) {
-    lines.push(`- **${app.applicationTitle}** (${app.departmentOrUser}): ${app.decisionImpact} _Implementation:_ ${app.implementationPath}`);
+    lines.push(`### ${app.applicationTitle} (${app.departmentOrUser})`);
+    lines.push(`${app.decisionImpact}`);
+    if (app.expectedOutcomes?.length) {
+      lines.push(`- **Expected Outcomes:** ${app.expectedOutcomes.join('; ')}`);
+    }
+    if (app.limitations?.length) {
+      lines.push(`- **Limitations:** ${app.limitations.join('; ')}`);
+    }
+    lines.push(`- **Implementation Path:** ${app.implementationPath}`);
+    lines.push('');
   }
 
   return lines.join('\n');

@@ -234,6 +234,15 @@ export const AiRecommendationsView: React.FC<AiRecommendationsViewProps> = ({
                     <span className="font-medium text-slate-700">Feasibility: </span>
                     {obj.feasibility}
                   </p>
+                  <div className="mt-3 pt-3 border-t border-slate-100 space-y-1">
+                    <p className="text-xs text-slate-900">
+                      <span className="font-medium text-slate-500">Best-Suited Algorithm: </span>
+                      <span className="font-semibold text-blue-700">{obj.bestAlgorithm}</span>
+                    </p>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {obj.algorithmJustification}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 flex justify-end">
@@ -557,10 +566,10 @@ export const AiRecommendationsView: React.FC<AiRecommendationsViewProps> = ({
     <div className="space-y-4">
       <div>
         <h2 className="text-base font-semibold text-slate-900">
-          Business Applications &amp; Decision Impact
+          Business Applications, Expected Outcomes &amp; Limitations
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
-          Operational workflows and strategic decisions enabled by this dataset.
+          Operational workflows, measurable outcomes, and analytical caveats enabled by this dataset.
         </p>
       </div>
 
@@ -568,17 +577,53 @@ export const AiRecommendationsView: React.FC<AiRecommendationsViewProps> = ({
         {analysis.businessApplications.map((item, idx) => (
           <div
             key={idx}
-            className="bg-white border border-slate-200 rounded-xl p-5 space-y-3"
+            className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4"
           >
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <span className="font-mono tabular-nums font-medium text-slate-700">
-                0{idx + 1}.
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{item.departmentOrUser}</span>
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                  <span className="font-mono tabular-nums font-medium text-slate-700">
+                    0{idx + 1}.
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{item.departmentOrUser}</span>
+                </div>
+                <h3 className="text-sm font-semibold text-slate-900">{item.applicationTitle}</h3>
+              </div>
+
+              <p className="text-xs text-slate-700 leading-relaxed">{item.decisionImpact}</p>
+
+              {item.expectedOutcomes && item.expectedOutcomes.length > 0 && (
+                <div className="pt-3 border-t border-slate-100">
+                  <h4 className="text-xs font-semibold text-emerald-800 mb-1.5">
+                    Expected Outcomes
+                  </h4>
+                  <ul className="space-y-1 text-xs text-slate-600 list-disc pl-4">
+                    {item.expectedOutcomes.map((outcome, i) => (
+                      <li key={i} className="leading-relaxed">
+                        {outcome}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {item.limitations && item.limitations.length > 0 && (
+                <div className="pt-3 border-t border-slate-100">
+                  <h4 className="text-xs font-semibold text-amber-800 mb-1.5">
+                    Limitations &amp; Analytical Risks
+                  </h4>
+                  <ul className="space-y-1 text-xs text-slate-600 list-disc pl-4">
+                    {item.limitations.map((lim, i) => (
+                      <li key={i} className="leading-relaxed">
+                        {lim}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
-            <h3 className="text-sm font-semibold text-slate-900">{item.applicationTitle}</h3>
-            <p className="text-xs text-slate-700 leading-relaxed">{item.decisionImpact}</p>
+
             <div className="pt-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
               <span className="font-medium text-slate-800">Implementation Path: </span>
               {item.implementationPath}
