@@ -97,6 +97,21 @@ const ANALYSIS_RESPONSE_SCHEMA = {
       },
       required: ['inferredDomain', 'summary', 'analyticalReadiness', 'keyObservations'],
     },
+    recommendedCharts: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING },
+          chartType: { type: Type.STRING },
+          xColumn: { type: Type.STRING },
+          yColumn: { type: Type.STRING },
+          groupColumn: { type: Type.STRING },
+          rationale: { type: Type.STRING },
+        },
+        required: ['title', 'chartType', 'xColumn', 'rationale'],
+      },
+    },
     analyticalObjectives: {
       type: Type.ARRAY,
       items: {
@@ -284,6 +299,7 @@ const ANALYSIS_RESPONSE_SCHEMA = {
   },
   required: [
     'datasetOverview',
+    'recommendedCharts',
     'analyticalObjectives',
     'variableRecommendations',
     'mlAlgorithms',
@@ -330,11 +346,12 @@ Never give generic textbook boilerplate—reference actual column names and obse
 
 Follow these rules strictly:
 1. Identify 3 to 4 realistic analytical objectives (covering supervised, unsupervised, or temporal opportunities supported by the columns). For EVERY objective, explicitly identify the single best-suited algorithm (bestAlgorithm) and provide a detailed justification (algorithmJustification) grounded in this dataset's columns, sample size, and structure.
-2. Recommend specific target candidates (with exact column names, problem type, evaluation metrics) and input features (expectedSignal MUST be strictly one of: "High", "Medium", "Low"), plus columns to exclude (e.g., IDs, leakage risks, zero-variance fields).
-3. Recommend 4 to 5 machine learning algorithms ranked 1..N (suitabilityTier MUST be strictly one of: "Primary Choice", "Strong Alternative", "Baseline"). Do NOT restrict recommendations to any predefined list—choose whatever algorithms best fit the data characteristics (${profileSummary.rowCount} rows, feature mix, skewness, missingness). Clearly explain suitability, concrete advantages, limitations, and key hyperparameters to tune.
-4. Suggest 4 to 5 relevant statistical and analytical techniques (hypothesis tests, correlation methods, multicollinearity diagnostics, distribution tests) naming the exact applicable columns.
-5. Provide an ordered 5 to 6 step preprocessing pipeline mapped directly to observed data-quality issues (missing values, encoding, scaling, splitting strategy).
-6. Propose 3 to 4 concrete business applications with measurable decision impact, explicit expectedOutcomes (2-3 concrete outcomes), explicit limitations (2-3 analytical/data caveats or risks), and an implementationPath.`;
+2. Recommend 3 to 4 most revealing exploratory charts (recommendedCharts) using exact column names from the dataset. chartType MUST be strictly one of: "scatter" (Numeric xColumn + Numeric yColumn, optional Categorical/Boolean groupColumn), "grouped_bar" (Categorical/Boolean xColumn + Numeric yColumn), "time_series" (DateTime xColumn + Numeric yColumn), or "category_breakdown" (Categorical/Boolean xColumn, optional Categorical/Boolean groupColumn). Choose pairs that best reveal signal for the primary target or patterns in the data.
+3. Recommend specific target candidates (with exact column names, problem type, evaluation metrics) and input features (expectedSignal MUST be strictly one of: "High", "Medium", "Low"), plus columns to exclude (e.g., IDs, leakage risks, zero-variance fields).
+4. Recommend 4 to 5 machine learning algorithms ranked 1..N (suitabilityTier MUST be strictly one of: "Primary Choice", "Strong Alternative", "Baseline"). Do NOT restrict recommendations to any predefined list—choose whatever algorithms best fit the data characteristics (${profileSummary.rowCount} rows, feature mix, skewness, missingness). Clearly explain suitability, concrete advantages, limitations, and key hyperparameters to tune.
+5. Suggest 4 to 5 relevant statistical and analytical techniques (hypothesis tests, correlation methods, multicollinearity diagnostics, distribution tests) naming the exact applicable columns.
+6. Provide an ordered 5 to 6 step preprocessing pipeline mapped directly to observed data-quality issues (missing values, encoding, scaling, splitting strategy).
+7. Propose 3 to 4 concrete business applications with measurable decision impact, explicit expectedOutcomes (2-3 concrete outcomes), explicit limitations (2-3 analytical/data caveats or risks), and an implementationPath.`;
 
       const userPrompt = [
         focusObjective

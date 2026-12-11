@@ -30,7 +30,7 @@ function normalizeCell(val: unknown): string {
   return MISSING_TOKENS.has(str.toLowerCase()) ? '' : str;
 }
 
-function tryParseNumeric(val: string): number | null {
+export function tryParseNumeric(val: string): number | null {
   if (!val) return null;
   const cleaned = val.replace(/[$,\s%]/g, '');
   if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return null;
@@ -38,7 +38,7 @@ function tryParseNumeric(val: string): number | null {
   return Number.isFinite(num) ? num : null;
 }
 
-function tryParseDate(val: string): number | null {
+export function tryParseDate(val: string): number | null {
   if (!val || val.length < 6) return null;
   // Avoid treating plain numbers like "2024" or "123456" as timestamps
   if (/^-?\d+(\.\d+)?$/.test(val)) return null;
@@ -544,6 +544,57 @@ export function profileWorkbookSheet(
     });
   }
 
+  // Compute Pearson correlation matrix across up to 10 numeric columns
+  const numericCols = columns
+    .filter((c) => c.inferredType.startsWith('Numeric') && c.numericStats && c.numericStats.stdDev > 0)
+    .slice(0, 10);
+
+  let correlationMatrix: { columns: string[]; matrix: number[][] } | undefined;
+  if (numericCols.length >= 2) {
+    const colNames = numericCols.map((c) => c.name);
+    const parsedVectors = colNames.map((name) =>
+      rows.map((r) => tryParseNumeric(r[name] ?? ''))
+    );
+
+    const matrix: number[][] = colNames.map((_, i) =>
+      colNames.map((__, j) => {
+        if (i === j) return 1;
+        const vecA = parsedVectors[i];
+        const vecB = parsedVectors[j];
+        const pairs: [number, number][] = [];
+        for (let k = 0; k < rows.length; k++) {
+          const a = vecA[k];
+          const b = vecB[k];
+          if (a !== null && b !== null) pairs.push([a, b]);
+        }
+        if (pairs.length < 3) return 0;
+        const n = pairs.length;
+        let sumA = 0;
+        let sumB = 0;
+        for (const [a, b] of pairs) {
+          sumA += a;
+          sumB += b;
+        }
+        const meanA = sumA / n;
+        const meanB = sumB / n;
+        let num = 0;
+        let denA = 0;
+        let denB = 0;
+        for (const [a, b] of pairs) {
+          const da = a - meanA;
+          const db = b - meanB;
+          num += da * db;
+          denA += da * da;
+          denB += db * db;
+        }
+        const denom = Math.sqrt(denA * denB);
+        if (denom === 0) return 0;
+        return Math.max(-1, Math.min(1, num / denom));
+      })
+    );
+    correlationMatrix = { columns: colNames, matrix };
+  }
+
   // Pick up to 8 representative rows for Gemini prompt (evenly spaced)
   const sampleRowsForAI: Record<string, string>[] = [];
   if (rows.length <= 8) {
@@ -552,6 +603,17 @@ export function profileWorkbookSheet(
     const step = (rows.length - 1) / 7;
     for (let i = 0; i < 8; i++) {
       sampleRowsForAI.push(rows[Math.round(i * step)]);
+    }
+  }
+
+  // Keep up to 2500 evenly sampled rows for client-side interactive charts
+  const chartRows: Record<string, string>[] = [];
+  if (rows.length <= 2500) {
+    chartRows.push(...rows);
+  } else {
+    const step = (rows.length - 1) / 2499;
+    for (let i = 0; i < 2500; i++) {
+      chartRows.push(rows[Math.round(i * step)]);
     }
   }
 
@@ -574,6 +636,8 @@ export function profileWorkbookSheet(
       healthyColumns,
       highlights,
     },
+    correlationMatrix,
+    chartRows,
     previewRows: rows.slice(0, 250),
     sampleRowsForAI,
   };

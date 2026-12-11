@@ -5,6 +5,7 @@ import {
   Cpu,
   Download,
   FileSpreadsheet,
+  LineChart,
   Menu,
   MessageSquare,
   Sliders,
@@ -18,6 +19,7 @@ import {
   AiRecommendationsView,
   type RecommendationSection,
 } from './components/AiRecommendationsView';
+import { AnalyticsChartsView } from './components/AnalyticsChartsView';
 import { DataPreviewGrid } from './components/DataPreviewGrid';
 import { DataQualityView } from './components/DataQualityView';
 import { UploadWorkspace } from './components/UploadWorkspace';
@@ -32,6 +34,7 @@ import {
 import { buildMarkdownBrief, downloadTextFile } from './utils/exportBrief';
 
 type WorkspaceTab =
+  | 'charts'
   | 'quality'
   | 'preview'
   | RecommendationSection
@@ -43,6 +46,12 @@ const NAV_ITEMS: {
   group: 'Dataset Inspection' | 'AI Advisory';
   icon: typeof BarChart3;
 }[] = [
+  {
+    id: 'charts',
+    label: 'Analytics & Charts',
+    group: 'Dataset Inspection',
+    icon: LineChart,
+  },
   {
     id: 'quality',
     label: 'Data Quality & Schema',
@@ -134,7 +143,7 @@ export default function App() {
   const [profile, setProfile] = useState<DatasetProfile | null>(null);
   const [analysis, setAnalysis] = useState<GeminiAnalysisResult | null>(null);
 
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('quality');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('charts');
   const [showUploadScreen, setShowUploadScreen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -187,7 +196,7 @@ export default function App() {
       setWorkbook(parsed);
       setProfile(profiled);
       setShowUploadScreen(false);
-      setActiveTab('objectives');
+      setActiveTab('charts');
       setActiveFocus(focusGoal ?? '');
       void runGeminiAnalysis(profiled, focusGoal);
     },
@@ -442,6 +451,20 @@ export default function App() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          {activeTab === 'charts' && (
+            <AnalyticsChartsView
+              key={`${profile.fileName}-${profile.activeSheet}`}
+              profile={profile}
+              analysis={analysis}
+              isAnalyzing={isAnalyzing}
+              analysisError={analysisError}
+              onRetryAnalysis={() =>
+                void runGeminiAnalysis(profile, activeFocus || undefined)
+              }
+              onNavigateTab={(tab) => setActiveTab(tab)}
+            />
+          )}
+
           {activeTab === 'quality' && <DataQualityView profile={profile} />}
 
           {activeTab === 'preview' && (

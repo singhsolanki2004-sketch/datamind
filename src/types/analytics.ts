@@ -90,6 +90,11 @@ export interface DatasetProfile {
     healthyColumns: number;
     highlights: DatasetQualityHighlight[];
   };
+  correlationMatrix?: {
+    columns: string[];
+    matrix: number[][];
+  };
+  chartRows: Record<string, string>[];
   previewRows: Record<string, string>[];
   sampleRowsForAI: Record<string, string>[];
 }
@@ -162,6 +167,15 @@ export interface BusinessApplicationRecommendation {
   implementationPath: string;
 }
 
+export interface ChartRecommendation {
+  title: string;
+  chartType: 'scatter' | 'grouped_bar' | 'time_series' | 'category_breakdown';
+  xColumn: string;
+  yColumn?: string;
+  groupColumn?: string;
+  rationale: string;
+}
+
 export interface GeminiAnalysisResult {
   datasetOverview: {
     inferredDomain: string;
@@ -169,6 +183,7 @@ export interface GeminiAnalysisResult {
     analyticalReadiness: string;
     keyObservations: string[];
   };
+  recommendedCharts: ChartRecommendation[];
   analyticalObjectives: AnalyticalObjective[];
   variableRecommendations: {
     targetCandidates: TargetVariableRecommendation[];
