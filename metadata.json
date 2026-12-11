@@ -1,0 +1,6 @@
+{
+  "name": "DataMind AI",
+  "description": "Intelligent data analytics advisor that profiles CSV and Excel datasets and dynamically recommends analytical objectives, target/input variables, ML algorithms, statistical techniques, preprocessing steps, and business applications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
